@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Galaxy Telemarketing Chat</title>
+
+  <!-- Firebase Modular SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-app.js";
+    import { getDatabase, ref, onValue, set, remove, push, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-database.js";
+
+    // ✅ Your Firebase Config (fixed extra spaces)
+    const firebaseConfig = {
+      apiKey: "AIzaSyBdEBf2f_oXInbKzu2IrjgRDVkXkLiLwLE",
+      authDomain: "galaxyofficechat.firebaseapp.com",
+      databaseURL: "https://galaxyofficechat-default-rtdb.firebaseio.com",
+      projectId: "galaxyofficechat",
+      storageBucket: "galaxyofficechat.firebasestorage.app",
+      messagingSenderId: "380682808150",
+      appId: "1:380682808150:web:c130b505a290cef5d484f7"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    window.firebaseApp = { db, ref, onValue, set, remove, push, serverTimestamp, onDisconnect };
+  </script>
+
+  <style>
+    * {
+      margin: 0; padding: 0; box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+    }
+    .container {
+      background: rgba(0, 0, 0, 0.75);
+      padding: 25px;
+      border-radius: 15px;
+      width: 90%; max-width: 550px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 24px;
+      color: #ffcc00;
+    }
+    input {
+      width: 100%; padding: 12px; margin: 10px 0;
+      border: none; border-radius: 8px;
+      background: rgba(255,255,255,0.15);
+      color: white;
+    }
+    input::placeholder { color: #ccc; }
+    button {
+      width: 100%; padding: 12px; margin: 10px 0;
+      border: none; border-radius: 8px;
+      background: #ffcc00;
+      color: #1a2a6c; font-weight: bold;
+      cursor: pointer; transition: background 0.3s;
+    }
+    button:hover { background: #ffd740; }
+    .hidden { display: none; }
+    .chat-container {
+      display: flex;
+      height: 70vh; /* 👈 Increased height */
+    }
+    .sidebar {
+      width: 140px; /* 👈 Reduced width */
+      background: rgba(0,0,0,0.5);
+      padding: 10px;
+      border-radius: 10px;
+      margin-right: 10px;
+      overflow-y: auto;
+      font-size: 13px;
+    }
+    .messages {
+      flex: 1;
+      background: rgba(0,0,0,0.5);
+      padding: 15px;
+      border-radius: 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .msg {
+      padding: 10px; /* 👈 More padding */
+      margin: 6px 0;
+      background: rgba(255,255,255,0.12);
+      border-radius: 8px;
+      word-wrap: break-word;
+      font-size: 14px;
+      position: relative;
+    }
+    .delete-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #ff6b6b;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 16px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .msg:hover .delete-btn {
+      opacity: 1;
+    }
+    .typing {
+      font-style: italic; color: #aaa; padding: 5px; font-size: 13px;
+    }
+    .online-user {
+      display: flex; align-items: center; padding: 4px 0;
+    }
+    .dot {
+      width: 7px; height: 7px; background: #4caf50;
+      border-radius: 50%; margin-right: 6px;
+    }
+    .chat-input-wrapper {
+      display: flex; gap: 5px; margin-top: 12px;
+    }
+    .chat-input-wrapper input {
+      flex: 1;
+    }
+    .chat-input-wrapper button {
+      width: auto; padding: 12px 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Page -->
+  <div id="loginPage" class="container">
+    <h1>Welcome to Galaxy Telemarketing</h1>
+    <input type="password" id="passwordInput" placeholder="Enter Password" autocomplete="off" />
+    <button onclick="login()">Login</button>
+  </div>
+
+  <!-- Username Page -->
+  <div id="usernamePage" class="container hidden">
+    <h1>Enter Your Name</h1>
+    <input type="text" id="usernameInput" placeholder="Your Name" maxlength="20" />
+    <button onclick="joinChat()">Enter Chat</button>
+    <button onclick="backToLogin()">Back</button>
+  </div>
+
+  <!-- Admin Panel -->
+  <div id="adminPanel" class="container hidden">
+    <h1>Admin Panel</h1>
+    <button id="toggleChatBtn" onclick="toggleChat()">Chat: Loading...</button>
+    <h3>Online Users:</h3>
+    <div id="adminOnlineList"></div>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <!-- Chat Page -->
+  <div id="chatPage" class="container hidden">
+    <div class="chat-container">
+      <div class="sidebar">
+        <h3>Online</h3>
+        <div id="onlineList"></div>
+        <br />
+        <div id="typingIndicator" class="typing"></div>
+      </div>
+      <div class="messages" id="messageBox"></div>
+    </div>
+    <div class="chat-input-wrapper">
+      <input type="text" id="messageInput" placeholder="Type 'script' to load Medicare script..." 
+             oninput="sendTyping()" onkeypress="handleKeypress(event)" />
+      <button onclick="sendMessage()">Send</button>
+    </div>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <script>
+    function waitForFirebase() {
+      if (window.firebaseApp) {
+        initApp();
+      } else {
+        setTimeout(waitForFirebase, 100);
+      }
+    }
+    waitForFirebase();
+
+    let currentUser = null;
+    let isAdmin = false;
+    let isChatEnabled = true;
+    let db, ref, onValue, set, remove, push, serverTimestamp, onDisconnect;
+
+    function initApp() {
+      ({ db, ref, onValue, set, remove, push, serverTimestamp, onDisconnect } = window.firebaseApp);
+    }
+
+    // =============== AUTH ===============
+    function login() {
+      const pwd = document.getElementById('passwordInput').value;
+      if (pwd === '112233') {
+        isAdmin = true;
+        showPage('adminPanel');
+        initAdmin();
+      } else if (pwd === 'galaxy112') {
+        isAdmin = false;
+        showPage('usernamePage');
+      } else {
+        alert('Invalid password!');
+      }
+    }
+
+    function joinChat() {
+      const name = document.getElementById('usernameInput').value.trim();
+      if (!name) return alert('Name required');
+      currentUser = name;
+      showPage('chatPage');
+      initChat();
+    }
+
+    function backToLogin() {
+      showPage('loginPage');
+      document.getElementById('usernameInput').value = '';
+    }
+
+    function showPage(pageId) {
+      ['loginPage', 'usernamePage', 'adminPanel', 'chatPage'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== pageId);
+      });
+    }
+
+    // =============== ADMIN ===============
+    function initAdmin() {
+      onValue(ref(db, 'chatStatus'), snap => {
+        isChatEnabled = snap.val() === true;
+        document.getElementById('toggleChatBtn').innerText = `Chat: ${isChatEnabled ? 'ON' : 'OFF'}`;
+      });
+
+      onValue(ref(db, 'onlineUsers'), snap => {
+        const list = document.getElementById('adminOnlineList');
+        list.innerHTML = '';
+        const users = snap.val() || {};
+        for (let id in users) {
+          const user = users[id];
+          const div = document.createElement('div');
+          div.className = 'online-user';
+          div.innerHTML = `<span class="dot"></span> ${user.name || 'Unknown'}`;
+          list.appendChild(div);
+        }
+      });
+
+      setupMessageListener();
+    }
+
+    function toggleChat() {
+      set(ref(db, 'chatStatus'), !isChatEnabled);
+    }
+
+    // =============== CHAT ===============
+    function initChat() {
+      const userRef = push(ref(db, 'onlineUsers'));
+      set(userRef, { name: currentUser, timestamp: serverTimestamp() });
+      onDisconnect(userRef).remove();
+
+      onValue(ref(db, 'chatStatus'), snap => {
+        isChatEnabled = snap.val() === true;
+        if (!isChatEnabled && !isAdmin) {
+          alert('Chat disabled by admin.');
+        }
+      });
+
+      onValue(ref(db, 'onlineUsers'), snap => {
+        const list = document.getElementById('onlineList');
+        list.innerHTML = '';
+        const users = snap.val() || {};
+        for (let id in users) {
+          const user = users[id];
+          const div = document.createElement('div');
+          div.className = 'online-user';
+          div.innerHTML = `<span class="dot"></span> ${user.name || 'Unknown'}`;
+          list.appendChild(div);
+        }
+      });
+
+      onValue(ref(db, 'typing'), snap => {
+        const typing = snap.val() || {};
+        const typers = Object.values(typing).map(t => t.name).filter(n => n !== currentUser);
+        const el = document.getElementById('typingIndicator');
+        el.innerText = typers.length ? `${typers.join(', ')} ${typers.length === 1 ? 'is' : 'are'} typing...` : '';
+      });
+
+      setupMessageListener();
+    }
+
+    // =============== MESSAGES ===============
+    const MEDICARE_SCRIPT = `Hy my name is Jason and i am calling you from Medicare verification department how are you doing today
+
+i am just calling you to confirm you that have you receive your new Medicare card or not yet ?
+
+if no
+
+ok so this time you will get a new Medicare card at your door step within next 2 to 3 days and along with this new card you 
+will also receive some 
+Extra benefit’s like joints supports so where you exactly feel pain in your body like in your back and knee some times
+
+Ok and how about your sholders some time
+
+Ok and how about your wrist and ankles the bother you sometimes as well
+
+and what’s your height and weight
+
+I have your first  name that is __________ and your last name is ___________
+
+i have your address that is _________
+
+You also visit your doctor with in last 6 months right
+
+And the doctor name is _________
+
+Perfect and your date of birth is ________
+
+alright we have all done here you will get a new Medicare card and joint supports with in net 3 days at your door steps thanks and have a good day`;
+
+    function setupMessageListener() {
+      onValue(ref(db, 'messages'), snapshot => {
+        const box = document.getElementById('messageBox');
+        box.innerHTML = '';
+        const msgs = snapshot.val() || {};
+        const keys = Object.keys(msgs).sort((a, b) => msgs[a].timestamp - msgs[b].timestamp);
+        keys.forEach(key => {
+          const msg = msgs[key];
+          const div = document.createElement('div');
+          div.className = 'msg';
+          div.innerHTML = `
+            <span>[${new Date(msg.timestamp).toLocaleTimeString()}] ${msg.user}: ${msg.text}</span>
+            <span class="delete-btn" data-key="${key}" data-user="${msg.user}">🗑️</span>
+          `;
+
+          // Admin can delete any message
+          if (isAdmin && !document.getElementById('chatPage').classList.contains('hidden')) {
+            div.querySelector('.delete-btn').style.opacity = '1';
+            div.querySelector('.delete-btn').onclick = () => {
+              if (confirm('Delete this message?')) {
+                remove(ref(db, 'messages/' + key));
+              }
+            };
+          }
+          // Regular user can delete ONLY their own message
+          else if (msg.user === currentUser) {
+            div.querySelector('.delete-btn').onclick = () => {
+              if (confirm('Delete your message?')) {
+                remove(ref(db, 'messages/' + key));
+              }
+            };
+          } else {
+            // Others' messages: hide delete button
+            div.querySelector('.delete-btn').style.display = 'none';
+          }
+
+          box.appendChild(div);
+        });
+        box.scrollTop = box.scrollHeight;
+      });
+    }
+
+    function sendMessage() {
+      if (!isChatEnabled && !isAdmin) return;
+      const input = document.getElementById('messageInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (text.toLowerCase() === 'script') {
+        push(ref(db, 'messages'), {
+          user: currentUser,
+          text: MEDICARE_SCRIPT,
+          timestamp: serverTimestamp()
+        });
+      } else {
+        push(ref(db, 'messages'), {
+          user: currentUser,
+          text: text,
+          timestamp: serverTimestamp()
+        });
+      }
+
+      input.value = '';
+      sendTyping(false);
+    }
+
+    function sendTyping(isTyping = true) {
+      if (!currentUser) return;
+      if (isTyping) {
+        set(ref(db, 'typing/' + currentUser), { name: currentUser });
+      } else {
+        remove(ref(db, 'typing/' + currentUser));
+      }
+    }
+
+    function handleKeypress(e) {
+      if (e.key === 'Enter') sendMessage();
+    }
+
+    // =============== LOGOUT ===============
+    function logout() {
+      if (currentUser) {
+        onValue(ref(db, 'onlineUsers'), snap => {
+          const users = snap.val() || {};
+          for (let id in users) {
+            if (users[id].name === currentUser) {
+              remove(ref(db, 'onlineUsers/' + id));
+              break;
+            }
+          }
+        });
+        remove(ref(db, 'typing/' + currentUser));
+        currentUser = null;
+      }
+
+      isAdmin = false;
+      showPage('loginPage');
+      document.getElementById('passwordInput').value = '';
+      document.getElementById('usernameInput').value = '';
+    }
+  </script>
+</body>
+</html>
