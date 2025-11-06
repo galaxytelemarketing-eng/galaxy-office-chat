@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Galaxy Telemarketing Chat</title>
-
+  <title>Galaxy Telemarketing Suite</title>
+  
   <!-- Firebase Modular SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-app.js";
     import { getDatabase, ref, onValue, set, remove, push, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-database.js";
 
-    // ✅ Your Firebase Config (fixed extra spaces)
     const firebaseConfig = {
       apiKey: "AIzaSyBdEBf2f_oXInbKzu2IrjgRDVkXkLiLwLE",
       authDomain: "galaxyofficechat.firebaseapp.com",
@@ -31,156 +30,1012 @@
       margin: 0; padding: 0; box-sizing: border-box;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
+    
+    :root {
+      --primary: #1a237e;
+      --secondary: #ffab00;
+      --accent: #2962ff;
+      --dark: #0d1452;
+      --light: #f5f7ff;
+      --success: #00c853;
+      --danger: #ff1744;
+      --warning: #ff9100;
+      --info: #00b0ff;
+    }
+    
     body {
-      background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+      background: linear-gradient(135deg, var(--primary), var(--dark));
       min-height: 100vh;
+      color: #333;
+      overflow-x: hidden;
+    }
+    
+    .app-container {
       display: flex;
-      justify-content: center;
-      align-items: center;
-      color: white;
+      height: 100vh;
+      background: white;
     }
-    .container {
-      background: rgba(0, 0, 0, 0.75);
-      padding: 25px;
-      border-radius: 15px;
-      width: 90%; max-width: 550px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    }
-    h1 {
-      text-align: center;
-      margin-bottom: 20px;
-      font-size: 24px;
-      color: #ffcc00;
-    }
-    input {
-      width: 100%; padding: 12px; margin: 10px 0;
-      border: none; border-radius: 8px;
-      background: rgba(255,255,255,0.15);
-      color: white;
-    }
-    input::placeholder { color: #ccc; }
-    button {
-      width: 100%; padding: 12px; margin: 10px 0;
-      border: none; border-radius: 8px;
-      background: #ffcc00;
-      color: #1a2a6c; font-weight: bold;
-      cursor: pointer; transition: background 0.3s;
-    }
-    button:hover { background: #ffd740; }
-    .hidden { display: none; }
-    .chat-container {
-      display: flex;
-      height: 70vh; /* 👈 Increased height */
-    }
+    
+    /* Sidebar Styles - FIXED POSITION */
     .sidebar {
-      width: 140px; /* 👈 Reduced width */
-      background: rgba(0,0,0,0.5);
-      padding: 10px;
-      border-radius: 10px;
-      margin-right: 10px;
-      overflow-y: auto;
-      font-size: 13px;
+      width: 300px;
+      background: rgba(13, 20, 82, 0.95);
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 2px 0 10px rgba(0,0,0,0.3);
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      z-index: 1000;
     }
-    .messages {
+    
+    .logo-section {
+      padding: 25px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .logo {
+      font-size: 26px;
+      font-weight: bold;
+      color: var(--secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    
+    .logo-icon {
+      font-size: 30px;
+    }
+    
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 20px;
+      background: rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .user-avatar {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: var(--secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: var(--dark);
+      font-size: 18px;
+    }
+    
+    .user-details {
       flex: 1;
-      background: rgba(0,0,0,0.5);
-      padding: 15px;
-      border-radius: 10px;
+    }
+    
+    .user-name {
+      font-weight: bold;
+      font-size: 18px;
+      color: white;
+    }
+    
+    .user-status {
+      font-size: 14px;
+      color: var(--secondary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+    
+    .online-users {
+      padding: 20px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    
+    .section-title {
+      font-size: 18px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 15px;
+      color: rgba(255,255,255,0.7);
+    }
+    
+    .user-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .user-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 15px;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    
+    .user-item:hover {
+      background: rgba(255,255,255,0.1);
+    }
+    
+    .user-item-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: bold;
+      color: white;
+    }
+    
+    .user-item-name {
+      flex: 1;
+      font-size: 16px;
+      color: white;
+    }
+    
+    .user-item-status {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+    
+    .quick-tools {
+      padding: 20px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .tool-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    
+    .tool-btn {
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: white;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .tool-btn:hover {
+      background: rgba(255,255,255,0.2);
+      transform: translateY(-2px);
+    }
+    
+    .tool-icon {
+      font-size: 18px;
+    }
+    
+    /* Main Content Styles - WHITE BACKGROUND */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: white;
+      margin-left: 300px; /* Added margin for fixed sidebar */
+      width: calc(100% - 300px);
+    }
+    
+    .chat-header {
+      padding: 20px 30px;
+      background: white;
+      border-bottom: 2px solid #e0e0e0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .chat-title {
+      font-size: 24px;
+      font-weight: bold;
+      color: var(--primary);
+    }
+    
+    .chat-actions {
+      display: flex;
+      gap: 12px;
+    }
+    
+    .action-btn {
+      background: #f5f5f5;
+      border: none;
+      color: #666;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-size: 16px;
+    }
+    
+    .action-btn:hover {
+      background: #e0e0e0;
+    }
+    
+    .messages-container {
+      flex: 1;
+      padding: 25px 30px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
+      gap: 18px;
+      background: white;
     }
-    .msg {
-      padding: 10px; /* 👈 More padding */
-      margin: 6px 0;
-      background: rgba(255,255,255,0.12);
-      border-radius: 8px;
-      word-wrap: break-word;
-      font-size: 14px;
+    
+    .message {
+      max-width: 75%;
+      padding: 20px 25px;
+      border-radius: 18px;
       position: relative;
+      line-height: 1.6;
+      font-size: 20px;
+      font-weight: 600;
     }
-    .delete-btn {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: #ff6b6b;
-      cursor: pointer;
+    
+    /* CHANGED: Sent messages now have WHITE background with BLACK text */
+    .message-sent {
+      align-self: flex-end;
+      background: white;
+      border: 2px solid #e0e0e0;
+      border-bottom-right-radius: 5px;
+      color: #333;
+    }
+    
+    .message-received {
+      align-self: flex-start;
+      background: #f0f0f0;
+      border-bottom-left-radius: 5px;
+      color: #333;
+    }
+    
+    .message-reply {
+      background: rgba(0,0,0,0.05);
+      padding: 15px 18px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      border-left: 4px solid var(--secondary);
+    }
+    
+    .message-reply-user {
+      font-size: 18px;
+      color: var(--secondary);
       font-weight: bold;
+      margin-bottom: 5px;
+    }
+    
+    .message-reply-text {
+      font-size: 18px;
+      opacity: 0.9;
+      font-weight: 600;
+    }
+    
+    .message-info {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
       font-size: 16px;
-      opacity: 0;
-      transition: opacity 0.2s;
+      opacity: 0.8;
+      font-weight: 600;
     }
-    .msg:hover .delete-btn {
-      opacity: 1;
+    
+    /* Three Dots Menu */
+    .message-dots {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: rgba(0,0,0,0.1);
+      border: none;
+      color: #666;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: bold;
     }
-    .typing {
-      font-style: italic; color: #aaa; padding: 5px; font-size: 13px;
+    
+    .message-dots:hover {
+      background: rgba(0,0,0,0.2);
+      transform: scale(1.1);
     }
-    .online-user {
-      display: flex; align-items: center; padding: 4px 0;
+    
+    .message-menu {
+      position: absolute;
+      top: 45px;
+      right: 15px;
+      background: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      z-index: 1000;
+      display: none;
+      flex-direction: column;
+      min-width: 120px;
     }
-    .dot {
-      width: 7px; height: 7px; background: #4caf50;
-      border-radius: 50%; margin-right: 6px;
+    
+    .message-menu.show {
+      display: flex;
     }
-    .chat-input-wrapper {
-      display: flex; gap: 5px; margin-top: 12px;
+    
+    .menu-item {
+      padding: 12px 16px;
+      border: none;
+      background: white;
+      color: #333;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-size: 16px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .chat-input-wrapper input {
+    
+    .menu-item:hover {
+      background: #f5f5f5;
+    }
+    
+    .menu-item.reply {
+      border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .typing-indicator {
+      align-self: flex-start;
+      padding: 12px 18px;
+      background: #f0f0f0;
+      border-radius: 18px;
+      font-style: italic;
+      font-size: 16px;
+      color: #666;
+      border-bottom-left-radius: 5px;
+    }
+    
+    .input-container {
+      padding: 20px 30px;
+      background: white;
+      border-top: 2px solid #e0e0e0;
+    }
+    
+    .reply-indicator {
+      background: #fff8e1;
+      padding: 12px 18px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 16px;
+      border-left: 4px solid var(--secondary);
+    }
+    
+    .reply-text {
       flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
     }
-    .chat-input-wrapper button {
-      width: auto; padding: 12px 18px;
+    
+    .cancel-reply {
+      background: none;
+      border: none;
+      color: var(--danger);
+      cursor: pointer;
+      font-size: 16px;
+      margin-left: 12px;
+      padding: 6px 12px;
+      border-radius: 4px;
+      transition: background 0.2s;
+      font-weight: bold;
+    }
+    
+    .cancel-reply:hover {
+      background: rgba(255,255,255,0.1);
+    }
+    
+    .input-area {
+      display: flex;
+      gap: 15px;
+    }
+    
+    .message-input {
+      flex: 1;
+      padding: 16px 22px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      background: white;
+      color: #333;
+      font-size: 18px;
+      resize: none;
+      height: 55px;
+      font-weight: 500;
+    }
+    
+    .message-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: white;
+    }
+    
+    .send-button {
+      background: var(--secondary);
+      border: none;
+      color: var(--dark);
+      width: 55px;
+      height: 55px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: bold;
+    }
+    
+    .send-button:hover {
+      background: #ffb300;
+      transform: scale(1.05);
+    }
+    
+    /* Quick Responses in Sidebar */
+    .quick-responses {
+      padding: 20px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .response-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    
+    .response-btn {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: white;
+      padding: 14px 16px;
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 16px;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+    
+    .response-btn:hover {
+      background: rgba(255,255,255,0.2);
+      transform: translateX(5px);
+    }
+    
+    /* Login Page */
+    .login-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      background: linear-gradient(135deg, var(--primary), var(--dark));
+    }
+    
+    .login-box {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      padding: 40px;
+      border-radius: 20px;
+      width: 450px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .login-logo {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    .login-title {
+      font-size: 32px;
+      font-weight: bold;
+      color: var(--secondary);
+      margin-bottom: 5px;
+    }
+    
+    .login-subtitle {
+      font-size: 16px;
+      opacity: 0.7;
+      color: white;
+    }
+    
+    .login-input {
+      width: 100%;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.15);
+      color: white;
+      font-size: 18px;
+      font-weight: 500;
+    }
+    
+    .login-input:focus {
+      outline: none;
+      background: rgba(255,255,255,0.2);
+    }
+    
+    .login-button {
+      width: 100%;
+      padding: 16px;
+      background: var(--secondary);
+      border: none;
+      border-radius: 10px;
+      color: var(--dark);
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    
+    .login-button:hover {
+      background: #ffb300;
+    }
+    
+    .hidden {
+      display: none !important;
+    }
+    
+    /* Username Page */
+    .username-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      background: linear-gradient(135deg, var(--primary), var(--dark));
+    }
+    
+    .username-box {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      padding: 40px;
+      border-radius: 20px;
+      width: 450px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .username-logo {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    .username-title {
+      font-size: 32px;
+      font-weight: bold;
+      color: var(--secondary);
+      margin-bottom: 5px;
+    }
+    
+    .username-subtitle {
+      font-size: 16px;
+      opacity: 0.7;
+      margin-bottom: 20px;
+      color: white;
+    }
+    
+    .username-input {
+      width: 100%;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.15);
+      color: white;
+      font-size: 18px;
+      font-weight: 500;
+    }
+    
+    .username-input:focus {
+      outline: none;
+      background: rgba(255,255,255,0.2);
+    }
+    
+    .username-buttons {
+      display: flex;
+      gap: 15px;
+    }
+    
+    .username-btn {
+      flex: 1;
+      padding: 16px;
+      background: var(--secondary);
+      border: none;
+      border-radius: 10px;
+      color: var(--dark);
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    
+    .username-btn.back {
+      background: rgba(255,255,255,0.1);
+      color: white;
+    }
+    
+    .username-btn:hover {
+      background: #ffb300;
+    }
+    
+    .username-btn.back:hover {
+      background: rgba(255,255,255,0.2);
+    }
+    
+    /* Chat Disabled Message */
+    .chat-disabled {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      text-align: center;
+      background: white;
+    }
+    
+    .disabled-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+      opacity: 0.7;
+    }
+    
+    .disabled-title {
+      font-size: 28px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: var(--secondary);
+    }
+    
+    .disabled-message {
+      font-size: 18px;
+      opacity: 0.8;
+      max-width: 400px;
+      line-height: 1.5;
+      color: #333;
+    }
+    
+    /* Admin Panel */
+    .admin-container {
+      width: 100%;
+      height: 100vh;
+      padding: 30px;
+      overflow-y: auto;
+      background: linear-gradient(135deg, var(--primary), var(--dark));
+    }
+    
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+    
+    .admin-title {
+      font-size: 32px;
+      font-weight: bold;
+      color: var(--secondary);
+    }
+    
+    .admin-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    
+    .admin-card {
+      background: rgba(255,255,255,0.1);
+      padding: 25px;
+      border-radius: 15px;
+      text-align: center;
+    }
+    
+    .card-value {
+      font-size: 36px;
+      font-weight: bold;
+      margin: 10px 0;
+      color: white;
+    }
+    
+    .card-label {
+      font-size: 16px;
+      opacity: 0.7;
+      color: white;
+    }
+    
+    .admin-controls {
+      background: rgba(255,255,255,0.1);
+      padding: 25px;
+      border-radius: 15px;
+      margin-bottom: 30px;
+    }
+    
+    .control-title {
+      font-size: 20px;
+      margin-bottom: 15px;
+      color: var(--secondary);
+    }
+    
+    .control-buttons {
+      display: flex;
+      gap: 15px;
+    }
+    
+    .control-btn {
+      padding: 14px 22px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-size: 16px;
+    }
+    
+    .control-btn.danger {
+      background: var(--danger);
+    }
+    
+    .control-btn.success {
+      background: var(--success);
+    }
+    
+    .control-btn:hover {
+      opacity: 0.9;
+    }
+    
+    .admin-users {
+      background: rgba(255,255,255,0.1);
+      padding: 25px;
+      border-radius: 15px;
+    }
+    
+    .user-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .user-table th, .user-table td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      font-size: 16px;
+      color: white;
+    }
+    
+    .user-table th {
+      font-weight: bold;
+      color: var(--secondary);
     }
   </style>
 </head>
 <body>
-
   <!-- Login Page -->
-  <div id="loginPage" class="container">
-    <h1>Welcome to Galaxy Telemarketing</h1>
-    <input type="password" id="passwordInput" placeholder="Enter Password" autocomplete="off" />
-    <button onclick="login()">Login</button>
+  <div id="loginPage" class="login-container">
+    <div class="login-box">
+      <div class="login-logo">
+        <div class="login-title">Galaxy Telemarketing</div>
+        <div class="login-subtitle">Professional Communication Suite</div>
+      </div>
+      <input type="password" id="passwordInput" class="login-input" placeholder="Enter Password" autocomplete="off" />
+      <button class="login-button" onclick="login()">Login to Dashboard</button>
+    </div>
   </div>
 
   <!-- Username Page -->
-  <div id="usernamePage" class="container hidden">
-    <h1>Enter Your Name</h1>
-    <input type="text" id="usernameInput" placeholder="Your Name" maxlength="20" />
-    <button onclick="joinChat()">Enter Chat</button>
-    <button onclick="backToLogin()">Back</button>
+  <div id="usernamePage" class="username-container hidden">
+    <div class="username-box">
+      <div class="username-logo">
+        <div class="username-title">Enter Your Name</div>
+        <div class="username-subtitle">Please provide your name to join the chat</div>
+      </div>
+      <input type="text" id="usernameInput" class="username-input" placeholder="Your Full Name" maxlength="20" />
+      <div class="username-buttons">
+        <button class="username-btn" onclick="joinChat()">Join Chat</button>
+        <button class="username-btn back" onclick="backToLogin()">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="mainApp" class="app-container hidden">
+    <!-- Sidebar - FIXED POSITION -->
+    <div class="sidebar">
+      <div class="logo-section">
+        <div class="logo">
+          <span class="logo-icon">🌌</span>
+          <span>Galaxy Telemarketing</span>
+        </div>
+      </div>
+      
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <div class="user-details">
+          <div class="user-name" id="userName">User</div>
+          <div class="user-status">
+            <span class="status-dot"></span>
+            <span>Online</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="online-users">
+        <div class="section-title">Active Team Members</div>
+        <div class="user-list" id="onlineList"></div>
+      </div>
+      
+      <div class="quick-tools">
+        <div class="section-title">Quick Actions</div>
+        <div class="tool-buttons">
+          <button class="tool-btn" onclick="sendQuickResponse('script')">
+            <span class="tool-icon">📜</span>
+            <span>Medicare Script</span>
+          </button>
+          <button class="tool-btn" onclick="sendQuickResponse('dialer')">
+            <span class="tool-icon">📞</span>
+            <span>Dialer Link</span>
+          </button>
+          <button class="tool-btn" onclick="sendQuickResponse('rebuttal')">
+            <span class="tool-icon">💬</span>
+            <span>Rebuttals</span>
+          </button>
+          <button class="tool-btn" onclick="logout()">
+            <span class="tool-icon">🚪</span>
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
+      
+      <div class="quick-responses">
+        <div class="section-title">Quick Responses</div>
+        <div class="response-buttons">
+          <button class="response-btn" onclick="sendQuickResponse('notInterested')">I am not interested</button>
+          <button class="response-btn" onclick="sendQuickResponse('notSales')">This is not a sales call</button>
+          <button class="response-btn" onclick="sendQuickResponse('location')">Where are you located?</button>
+          <button class="response-btn" onclick="sendQuickResponse('busy')">I don't have time right now</button>
+          <button class="response-btn" onclick="sendQuickResponse('infoSource')">Where did you get my information?</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+      <div class="chat-header">
+        <div class="chat-title">Team Communication Channel</div>
+        <div class="chat-actions">
+          <button class="action-btn" title="Search">🔍</button>
+          <button class="action-btn" title="Notifications">🔔</button>
+          <button class="action-btn" title="Settings">⚙️</button>
+        </div>
+      </div>
+      
+      <!-- Chat Disabled Message -->
+      <div id="chatDisabled" class="chat-disabled hidden">
+        <div class="disabled-icon">🔒</div>
+        <div class="disabled-title">Chat Disabled</div>
+        <div class="disabled-message">The chat has been temporarily disabled by the administrator. Please check back later.</div>
+      </div>
+      
+      <!-- Active Chat Area -->
+      <div id="activeChat">
+        <div class="messages-container" id="messageBox">
+          <!-- Messages will be inserted here -->
+        </div>
+        
+        <div class="input-container">
+          <div id="replyIndicator" class="reply-indicator hidden">
+            <div class="reply-text">Replying to: <span id="replyToText"></span></div>
+            <button class="cancel-reply" onclick="cancelReply()">✕ Cancel</button>
+          </div>
+          <div class="input-area">
+            <textarea class="message-input" id="messageInput" placeholder="Type your message here..." 
+                   oninput="sendTyping()" onkeypress="handleKeypress(event)"></textarea>
+            <button class="send-button" onclick="sendMessage()">↑</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Admin Panel -->
-  <div id="adminPanel" class="container hidden">
-    <h1>Admin Panel</h1>
-    <button id="toggleChatBtn" onclick="toggleChat()">Chat: Loading...</button>
-    <h3>Online Users:</h3>
-    <div id="adminOnlineList"></div>
-    <button onclick="logout()">Logout</button>
-  </div>
-
-  <!-- Chat Page -->
-  <div id="chatPage" class="container hidden">
-    <div class="chat-container">
-      <div class="sidebar">
-        <h3>Online</h3>
-        <div id="onlineList"></div>
-        <br />
-        <div id="typingIndicator" class="typing"></div>
+  <div id="adminPanel" class="admin-container hidden">
+    <div class="admin-header">
+      <div class="admin-title">Admin Dashboard</div>
+      <button class="control-btn" onclick="logout()">Logout</button>
+    </div>
+    
+    <div class="admin-cards">
+      <div class="admin-card">
+        <div class="card-label">Online Users</div>
+        <div class="card-value" id="onlineCount">0</div>
+        <div class="card-label">Active Now</div>
       </div>
-      <div class="messages" id="messageBox"></div>
+      <div class="admin-card">
+        <div class="card-label">Messages Today</div>
+        <div class="card-value" id="messageCount">0</div>
+        <div class="card-label">Team Activity</div>
+      </div>
+      <div class="admin-card">
+        <div class="card-label">Chat Status</div>
+        <div class="card-value" id="chatStatus">ON</div>
+        <div class="card-label">System</div>
+      </div>
     </div>
-    <div class="chat-input-wrapper">
-      <input type="text" id="messageInput" placeholder="Type 'script' to load Medicare script..." 
-             oninput="sendTyping()" onkeypress="handleKeypress(event)" />
-      <button onclick="sendMessage()">Send</button>
+    
+    <div class="admin-controls">
+      <div class="control-title">System Controls</div>
+      <div class="control-buttons">
+        <button id="toggleChatBtn" class="control-btn success" onclick="toggleChat()">Chat: ON</button>
+        <button class="control-btn" onclick="clearAllMessages()">Clear All Messages</button>
+        <button class="control-btn danger" onclick="exportChat()">Export Chat</button>
+      </div>
     </div>
-    <button onclick="logout()">Logout</button>
+    
+    <div class="admin-users">
+      <div class="control-title">Online Users</div>
+      <table class="user-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Status</th>
+            <th>Join Time</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="adminOnlineList">
+          <!-- Users will be inserted here -->
+        </tbody>
+      </table>
+    </div>
   </div>
 
   <script>
+    // Wait for Firebase to load
     function waitForFirebase() {
       if (window.firebaseApp) {
         initApp();
@@ -194,110 +1049,12 @@
     let isAdmin = false;
     let isChatEnabled = true;
     let db, ref, onValue, set, remove, push, serverTimestamp, onDisconnect;
+    let replyingTo = null;
+    let activeMenu = null;
 
-    function initApp() {
-      ({ db, ref, onValue, set, remove, push, serverTimestamp, onDisconnect } = window.firebaseApp);
-    }
-
-    // =============== AUTH ===============
-    function login() {
-      const pwd = document.getElementById('passwordInput').value;
-      if (pwd === '112233') {
-        isAdmin = true;
-        showPage('adminPanel');
-        initAdmin();
-      } else if (pwd === 'galaxy112') {
-        isAdmin = false;
-        showPage('usernamePage');
-      } else {
-        alert('Invalid password!');
-      }
-    }
-
-    function joinChat() {
-      const name = document.getElementById('usernameInput').value.trim();
-      if (!name) return alert('Name required');
-      currentUser = name;
-      showPage('chatPage');
-      initChat();
-    }
-
-    function backToLogin() {
-      showPage('loginPage');
-      document.getElementById('usernameInput').value = '';
-    }
-
-    function showPage(pageId) {
-      ['loginPage', 'usernamePage', 'adminPanel', 'chatPage'].forEach(id => {
-        document.getElementById(id).classList.toggle('hidden', id !== pageId);
-      });
-    }
-
-    // =============== ADMIN ===============
-    function initAdmin() {
-      onValue(ref(db, 'chatStatus'), snap => {
-        isChatEnabled = snap.val() === true;
-        document.getElementById('toggleChatBtn').innerText = `Chat: ${isChatEnabled ? 'ON' : 'OFF'}`;
-      });
-
-      onValue(ref(db, 'onlineUsers'), snap => {
-        const list = document.getElementById('adminOnlineList');
-        list.innerHTML = '';
-        const users = snap.val() || {};
-        for (let id in users) {
-          const user = users[id];
-          const div = document.createElement('div');
-          div.className = 'online-user';
-          div.innerHTML = `<span class="dot"></span> ${user.name || 'Unknown'}`;
-          list.appendChild(div);
-        }
-      });
-
-      setupMessageListener();
-    }
-
-    function toggleChat() {
-      set(ref(db, 'chatStatus'), !isChatEnabled);
-    }
-
-    // =============== CHAT ===============
-    function initChat() {
-      const userRef = push(ref(db, 'onlineUsers'));
-      set(userRef, { name: currentUser, timestamp: serverTimestamp() });
-      onDisconnect(userRef).remove();
-
-      onValue(ref(db, 'chatStatus'), snap => {
-        isChatEnabled = snap.val() === true;
-        if (!isChatEnabled && !isAdmin) {
-          alert('Chat disabled by admin.');
-        }
-      });
-
-      onValue(ref(db, 'onlineUsers'), snap => {
-        const list = document.getElementById('onlineList');
-        list.innerHTML = '';
-        const users = snap.val() || {};
-        for (let id in users) {
-          const user = users[id];
-          const div = document.createElement('div');
-          div.className = 'online-user';
-          div.innerHTML = `<span class="dot"></span> ${user.name || 'Unknown'}`;
-          list.appendChild(div);
-        }
-      });
-
-      onValue(ref(db, 'typing'), snap => {
-        const typing = snap.val() || {};
-        const typers = Object.values(typing).map(t => t.name).filter(n => n !== currentUser);
-        const el = document.getElementById('typingIndicator');
-        el.innerText = typers.length ? `${typers.join(', ')} ${typers.length === 1 ? 'is' : 'are'} typing...` : '';
-      });
-
-      setupMessageListener();
-    }
-
-    // =============== MESSAGES ===============
-    const MEDICARE_SCRIPT = `Hy my name is Jason and i am calling you from Medicare verification department how are you doing today
+    // Enhanced quick responses
+    const quickResponses = {
+      'script': `Hy my name is Jason and i am calling you from Medicare verification department how are you doing today
 
 i am just calling you to confirm you that have you receive your new Medicare card or not yet ?
 
@@ -305,13 +1062,13 @@ if no
 
 ok so this time you will get a new Medicare card at your door step within next 2 to 3 days and along with this new card you 
 will also receive some 
-Extra benefit’s like joints supports so where you exactly feel pain in your body like in your back and knee some times
+Extra benefit's like joints supports so where you exactly feel pain in your body like in your back and knee some times
 
 Ok and how about your sholders some time
 
 Ok and how about your wrist and ankles the bother you sometimes as well
 
-and what’s your height and weight
+and what's your height and weight
 
 I have your first  name that is __________ and your last name is ___________
 
@@ -323,48 +1080,347 @@ And the doctor name is _________
 
 Perfect and your date of birth is ________
 
-alright we have all done here you will get a new Medicare card and joint supports with in net 3 days at your door steps thanks and have a good day`;
+alright we have all done here you will get a new Medicare card and joint supports with in net 3 days at your door steps thanks and have a good day`,
+      
+      'dialer': 'https://galaxyt.callhub.ai:444',
+      
+      'rebuttal': `Need Rebuttels:
+1. I am not interested
+2. I understand your concern let me tell you this is not a sales call we are not gone try to sell you anything and we are not gone ask you to buy anything this is not a sales call
+3. We are located in the state of TX and we have offices in all over the state
+4. Well I am not gone take your much time its gone take hardly take 10 mint from your precious time
+5. Actually I am calling you from Medicare Verification department we are affiliated with your health insurance that's why I have your all information`,
+      
+      'notInterested': 'I am not interested',
+      
+      'notSales': 'I understand your concern let me tell you this is not a sales call we are not gone try to sell you anything and we are not gone ask you to buy anything this is not a sales call',
+      
+      'location': 'We are located in the state of TX and we have offices in all over the state',
+      
+      'busy': 'Well I am not gone take your much time its gone take hardly take 10 mint from your precious time',
+      
+      'infoSource': 'Actually I am calling you from Medicare Verification department we are affiliated with your health insurance that\'s why I have your all information',
+      
+      'medicareIntro': 'Hy my name is Jason and i am calling you from Medicare verification department how are you doing today',
+      
+      'cardQuestion': 'i am just calling you to confirm you that have you receive your new Medicare card or not yet?',
+      
+      'benefits': 'ok so this time you will get a new Medicare card at your door step within next 2 to 3 days and along with this new card you will also receive some Extra benefit\'s like joints supports',
+      
+      'painAreas': 'so where you exactly feel pain in your body like in your back and knee some times',
+      
+      'completion': 'alright we have all done here you will get a new Medicare card and joint supports with in net 3 days at your door steps thanks and have a good day'
+    };
 
+    function initApp() {
+      ({ db, ref, onValue, set, remove, push, serverTimestamp, onDisconnect } = window.firebaseApp);
+    }
+
+    // Close menu when clicking outside
+    document.addEventListener('click', function(e) {
+      if (activeMenu && !e.target.closest('.message-menu') && !e.target.closest('.message-dots')) {
+        activeMenu.classList.remove('show');
+        activeMenu = null;
+      }
+    });
+
+    // =============== AUTH ===============
+    function login() {
+      const pwd = document.getElementById('passwordInput').value;
+      console.log("Login attempted with password:", pwd);
+      
+      if (pwd === '112233') {
+        console.log("Admin login successful");
+        isAdmin = true;
+        showPage('adminPanel');
+        initAdmin();
+      } else if (pwd === 'galaxy112') {
+        console.log("User login successful");
+        isAdmin = false;
+        showPage('usernamePage');
+      } else {
+        alert('Invalid password!');
+      }
+    }
+
+    function joinChat() {
+      const name = document.getElementById('usernameInput').value.trim();
+      if (!name) return alert('Name required');
+      currentUser = name;
+      document.getElementById('userName').textContent = currentUser;
+      document.getElementById('userAvatar').textContent = currentUser.charAt(0).toUpperCase();
+      showPage('mainApp');
+      initChat();
+    }
+
+    function backToLogin() {
+      showPage('loginPage');
+      document.getElementById('usernameInput').value = '';
+    }
+
+    function showPage(pageId) {
+      console.log("Showing page:", pageId);
+      
+      // Hide all pages
+      document.getElementById('loginPage').classList.add('hidden');
+      document.getElementById('usernamePage').classList.add('hidden');
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('adminPanel').classList.add('hidden');
+      
+      // Show the requested page
+      document.getElementById(pageId).classList.remove('hidden');
+    }
+
+    // =============== ADMIN ===============
+    function initAdmin() {
+      console.log("Initializing admin panel");
+      
+      onValue(ref(db, 'chatStatus'), snap => {
+        isChatEnabled = snap.val() === true;
+        document.getElementById('toggleChatBtn').innerText = `Chat: ${isChatEnabled ? 'ON' : 'OFF'}`;
+        document.getElementById('toggleChatBtn').className = isChatEnabled ? 'control-btn success' : 'control-btn danger';
+        document.getElementById('chatStatus').textContent = isChatEnabled ? 'ON' : 'OFF';
+      });
+
+      onValue(ref(db, 'onlineUsers'), snap => {
+        const list = document.getElementById('adminOnlineList');
+        list.innerHTML = '';
+        const users = snap.val() || {};
+        document.getElementById('onlineCount').textContent = Object.keys(users).length;
+        
+        for (let id in users) {
+          const user = users[id];
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${user.name || 'Unknown'}</td>
+            <td><span style="color: #4caf50;">● Online</span></td>
+            <td>${new Date(user.timestamp).toLocaleTimeString()}</td>
+            <td><button class="control-btn danger" onclick="kickUser('${id}')">Kick</button></td>
+          `;
+          list.appendChild(row);
+        }
+      });
+
+      onValue(ref(db, 'messages'), snap => {
+        const messages = snap.val() || {};
+        document.getElementById('messageCount').textContent = Object.keys(messages).length;
+      });
+    }
+
+    function toggleChat() {
+      set(ref(db, 'chatStatus'), !isChatEnabled);
+    }
+
+    function clearAllMessages() {
+      if (confirm('Are you sure you want to clear all messages?')) {
+        remove(ref(db, 'messages'));
+      }
+    }
+
+    function exportChat() {
+      onValue(ref(db, 'messages'), snap => {
+        const messages = snap.val() || {};
+        let chatText = 'Galaxy Telemarketing Chat Export\n\n';
+        
+        const keys = Object.keys(messages).sort((a, b) => messages[a].timestamp - messages[b].timestamp);
+        keys.forEach(key => {
+          const msg = messages[key];
+          chatText += `[${new Date(msg.timestamp).toLocaleString()}] ${msg.user}: ${msg.text}\n\n`;
+        });
+        
+        const blob = new Blob([chatText], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `galaxy-chat-export-${new Date().toISOString().split('T')[0]}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    }
+
+    function kickUser(userId) {
+      if (confirm('Are you sure you want to kick this user?')) {
+        remove(ref(db, 'onlineUsers/' + userId));
+      }
+    }
+
+    // =============== CHAT ===============
+    function initChat() {
+      const userRef = push(ref(db, 'onlineUsers'));
+      set(userRef, { name: currentUser, timestamp: serverTimestamp() });
+      onDisconnect(userRef).remove();
+
+      onValue(ref(db, 'chatStatus'), snap => {
+        isChatEnabled = snap.val() === true;
+        
+        // Show/hide chat based on status
+        if (!isChatEnabled && !isAdmin) {
+          document.getElementById('chatDisabled').classList.remove('hidden');
+          document.getElementById('activeChat').classList.add('hidden');
+        } else {
+          document.getElementById('chatDisabled').classList.add('hidden');
+          document.getElementById('activeChat').classList.remove('hidden');
+        }
+      });
+
+      onValue(ref(db, 'onlineUsers'), snap => {
+        const list = document.getElementById('onlineList');
+        list.innerHTML = '';
+        const users = snap.val() || {};
+        for (let id in users) {
+          const user = users[id];
+          const div = document.createElement('div');
+          div.className = 'user-item';
+          div.innerHTML = `
+            <div class="user-item-avatar">${user.name ? user.name.charAt(0).toUpperCase() : 'U'}</div>
+            <div class="user-item-name">${user.name || 'Unknown'}</div>
+            <div class="user-item-status"></div>
+          `;
+          list.appendChild(div);
+        }
+      });
+
+      onValue(ref(db, 'typing'), snap => {
+        const typing = snap.val() || {};
+        const typers = Object.values(typing).map(t => t.name).filter(n => n !== currentUser);
+        const el = document.getElementById('typingIndicator');
+        if (el) {
+          el.innerHTML = '';
+          if (typers.length) {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.textContent = `${typers.join(', ')} ${typers.length === 1 ? 'is' : 'are'} typing...`;
+            el.appendChild(typingDiv);
+          }
+        }
+      });
+
+      setupMessageListener();
+    }
+
+    // =============== MESSAGES ===============
     function setupMessageListener() {
       onValue(ref(db, 'messages'), snapshot => {
+        // Don't show messages if chat is disabled for non-admin users
+        if (!isChatEnabled && !isAdmin) return;
+        
         const box = document.getElementById('messageBox');
         box.innerHTML = '';
         const msgs = snapshot.val() || {};
         const keys = Object.keys(msgs).sort((a, b) => msgs[a].timestamp - msgs[b].timestamp);
+        
         keys.forEach(key => {
           const msg = msgs[key];
           const div = document.createElement('div');
-          div.className = 'msg';
+          const isOwnMessage = msg.user === currentUser;
+          div.className = `message ${isOwnMessage ? 'message-sent' : 'message-received'}`;
+          
+          // Add reply preview if this message is a reply
+          let replyPreview = '';
+          if (msg.replyTo) {
+            replyPreview = `
+              <div class="message-reply">
+                <div class="message-reply-user">${msg.replyTo.user}:</div>
+                <div class="message-reply-text">${msg.replyTo.text}</div>
+              </div>
+            `;
+          }
+          
+          // Check if message is a link
+          let messageText = msg.text;
+          if (msg.text.includes('http')) {
+            messageText = `<a href="${msg.text}" target="_blank" style="color: #4fc3f7; text-decoration: underline; font-weight: bold;">${msg.text}</a>`;
+          }
+          
           div.innerHTML = `
-            <span>[${new Date(msg.timestamp).toLocaleTimeString()}] ${msg.user}: ${msg.text}</span>
-            <span class="delete-btn" data-key="${key}" data-user="${msg.user}">🗑️</span>
+            ${replyPreview}
+            <div>${messageText}</div>
+            <div class="message-info">
+              <span>${msg.user}</span>
+              <span>${new Date(msg.timestamp).toLocaleTimeString()}</span>
+            </div>
+            <button class="message-dots" onclick="toggleMenu('menu-${key}')">⋯</button>
+            <div id="menu-${key}" class="message-menu">
+              <button class="menu-item reply" onclick="startReply('${key}', '${msg.user}', '${msg.text.replace(/'/g, "\\'")}')">
+                ↩️ Reply
+              </button>
+              ${isOwnMessage || isAdmin ? `
+              <button class="menu-item" onclick="deleteMessage('${key}')">
+                🗑️ Delete
+              </button>
+              ` : ''}
+            </div>
           `;
-
-          // Admin can delete any message
-          if (isAdmin && !document.getElementById('chatPage').classList.contains('hidden')) {
-            div.querySelector('.delete-btn').style.opacity = '1';
-            div.querySelector('.delete-btn').onclick = () => {
-              if (confirm('Delete this message?')) {
-                remove(ref(db, 'messages/' + key));
-              }
-            };
-          }
-          // Regular user can delete ONLY their own message
-          else if (msg.user === currentUser) {
-            div.querySelector('.delete-btn').onclick = () => {
-              if (confirm('Delete your message?')) {
-                remove(ref(db, 'messages/' + key));
-              }
-            };
-          } else {
-            // Others' messages: hide delete button
-            div.querySelector('.delete-btn').style.display = 'none';
-          }
 
           box.appendChild(div);
         });
         box.scrollTop = box.scrollHeight;
       });
+    }
+
+    function toggleMenu(menuId) {
+      // Close any open menu
+      if (activeMenu) {
+        activeMenu.classList.remove('show');
+      }
+      
+      // Open the clicked menu
+      const menu = document.getElementById(menuId);
+      if (menu && menu !== activeMenu) {
+        menu.classList.add('show');
+        activeMenu = menu;
+      } else {
+        activeMenu = null;
+      }
+    }
+
+    function startReply(messageKey, user, text) {
+      // Close menu
+      if (activeMenu) {
+        activeMenu.classList.remove('show');
+        activeMenu = null;
+      }
+      
+      replyingTo = {
+        key: messageKey,
+        user: user,
+        text: text
+      };
+      
+      document.getElementById('replyIndicator').classList.remove('hidden');
+      const displayText = text.length > 50 ? text.substring(0, 50) + '...' : text;
+      document.getElementById('replyToText').textContent = `${user}: ${displayText}`;
+      document.getElementById('messageInput').focus();
+    }
+
+    function cancelReply() {
+      replyingTo = null;
+      document.getElementById('replyIndicator').classList.add('hidden');
+    }
+
+    function sendQuickResponse(type) {
+      if (!isChatEnabled && !isAdmin) return;
+      
+      const response = quickResponses[type];
+      if (!response) return;
+      
+      const messageData = {
+        user: currentUser,
+        text: response,
+        timestamp: serverTimestamp()
+      };
+
+      if (replyingTo) {
+        messageData.replyTo = {
+          key: replyingTo.key,
+          user: replyingTo.user,
+          text: replyingTo.text.length > 100 ? replyingTo.text.substring(0, 100) + '...' : replyingTo.text
+        };
+      }
+
+      push(ref(db, 'messages'), messageData);
+      cancelReply();
+      sendTyping(false);
     }
 
     function sendMessage() {
@@ -373,22 +1429,36 @@ alright we have all done here you will get a new Medicare card and joint support
       const text = input.value.trim();
       if (!text) return;
 
-      if (text.toLowerCase() === 'script') {
-        push(ref(db, 'messages'), {
-          user: currentUser,
-          text: MEDICARE_SCRIPT,
-          timestamp: serverTimestamp()
-        });
-      } else {
-        push(ref(db, 'messages'), {
-          user: currentUser,
-          text: text,
-          timestamp: serverTimestamp()
-        });
+      const messageData = {
+        user: currentUser,
+        text: text,
+        timestamp: serverTimestamp()
+      };
+
+      if (replyingTo) {
+        messageData.replyTo = {
+          key: replyingTo.key,
+          user: replyingTo.user,
+          text: replyingTo.text.length > 100 ? replyingTo.text.substring(0, 100) + '...' : replyingTo.text
+        };
       }
 
+      push(ref(db, 'messages'), messageData);
       input.value = '';
+      cancelReply();
       sendTyping(false);
+    }
+
+    function deleteMessage(messageKey) {
+      // Close menu
+      if (activeMenu) {
+        activeMenu.classList.remove('show');
+        activeMenu = null;
+      }
+      
+      if (confirm('Are you sure you want to delete this message?')) {
+        remove(ref(db, 'messages/' + messageKey));
+      }
     }
 
     function sendTyping(isTyping = true) {
@@ -401,7 +1471,10 @@ alright we have all done here you will get a new Medicare card and joint support
     }
 
     function handleKeypress(e) {
-      if (e.key === 'Enter') sendMessage();
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
     }
 
     // =============== LOGOUT ===============
